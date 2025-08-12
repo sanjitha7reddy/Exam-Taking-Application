@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "Exam App API Collection",
+    "description": "API collection for testing the Exam Taking Application - Student Side",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "authToken", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    pm.collectionVariables.set('authToken', res.token);",
+                  "    pm.test('Registration successful', function () {",
+                  "        pm.expect(res).to.have.property('token');",
+                  "        pm.expect(res).to.have.property('user');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    pm.collectionVariables.set('authToken', res.token);",
+                  "    pm.test('Login successful', function () {",
+                  "        pm.expect(res).to.have.property('token');",
+                  "        pm.expect(res).to.have.property('user');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Questions API",
+      "item": [
+        {
+          "name": "Get Random Questions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/questions/random?count=10", "host": ["{{baseUrl}}"], "path": ["questions", "random"], "query": [{ "key": "count", "value": "10" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exam API",
+      "item": [
+        {
+          "name": "Submit Exam",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{authToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questions\": [\n    {\"_id\": \"QUESTION_ID_1\", \"question\": \"Sample?\", \"options\": [\"A\",\"B\",\"C\",\"D\"]}\n  ],\n  \"answers\": {\"QUESTION_ID_1\": 0},\n  \"startTime\": \"2025-08-12T10:00:00Z\",\n  \"endTime\": \"2025-08-12T10:30:00Z\",\n  \"duration\": 1800\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/exam/submit", "host": ["{{baseUrl}}"], "path": ["exam", "submit"] }
+          }
+        },
+        {
+          "name": "Get Exam Result",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/exam/result/RESULT_ID", "host": ["{{baseUrl}}"], "path": ["exam", "result", "RESULT_ID"] }
+          }
+        },
+        {
+          "name": "Get Exam History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{authToken}}" }],
+            "url": { "raw": "{{baseUrl}}/exam/history", "host": ["{{baseUrl}}"], "path": ["exam", "history"] }
+          }
+        }
+      ]
+    }
+  ]
+}
